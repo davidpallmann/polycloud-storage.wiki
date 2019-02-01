@@ -18,6 +18,8 @@ List<CloudFolder> folders = storage.ListFolders();
 ...do something...
 storage.Close();
 ```
+Be sure to always protect your storage credentials.
+
 ### AWS
 
 To connect to an AWS S3 account, call Storage.AWS, specifying access key, secretkey, and S3 region name, such as "us-east-1".
@@ -55,6 +57,60 @@ String jsonPath = @"C:\gcp-storage\helloworld-328219-ca4bb62a59c8.json";
 String projectId = "918968012956";
 
 Storage storage = Storage.GCP(jsonPath, projectId);
+```
+## Error Handling
+
+Most of the time, it's good for an API to allow the caller to handle errors. This permits explicit catching of specific exceptions and preserves the option to bubble up to a higher level for handling. However, the unique multi-platform nature of PolyCloud.Storage makes this a burden the developer may want handled for them. For this reason, PolyCloud.Storage handles exceptions by default. Most methods either return true on success / false on error; or return an object on success / null on error. In this mode, the caller can always find out the last exception using the Exception property of the Storage object.
+
+```
+// Default error handling
+
+Storage storage = Storage.GCP(jsonPath, projectId);
+...
+if (!storage.NewFolder("my-new-folder"))
+{
+    Console.WriteLine("An error occurred creating the folder: " + storage.Exception.Message);
+}
+```
+If the caller prefers control over error handling, simply set the HandleErrors property to false after instantiating. The caller should then use try-catch to deal with errors.
+
+```
+// Caller-controller error handling
+
+Storage storage = Storage.GCP(jsonPath, projectId);
+storage.HandleErrors = false;
+...
+try
+{
+    bool result = storage.NewFolder("my-new-folder");
+}
+catch(Google.GoogleApiException ex)
+{
+    Console.WriteLine("An error occurred creating the folder: " + ex.Message);
+}
+```
+
+## Working with Folders
+
+Cloud providers use different terms for collections of storage objects: Azure calls them _containers_, while AWS and GCP call them _buckets_. PolyCloud.Storage uses the more familiar term **folders**.
+
+To get a list of folders, call ListFolders which returns a List<CloudFolder> objects. CloudFolder.Name contains the folder name.
+
+```
+List<CloudFolder> folders = storage.ListFolders();
+foreach(CloudFolder folder in folders)
+{
+    Console.WriteLine(folder.Name);
+}
+```
+
+To create a new folder, call the NewFolder method and specify the new folder name. Be careful to observe the target platform's rules for valid folder names which typically must be unique. You may be restricted to certain characters, a certain case, and a maximum length. A result of true indicates success.
+
+```
+if (!storage.NewFolder("my-new-folder"))
+{
+    Console.WriteLine("An error occurred creating the folder: " + storage.Exception.Message);
+}
 ```
 
 
