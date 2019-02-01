@@ -92,15 +92,18 @@ catch(Google.GoogleApiException ex)
 
 ## Working with Folders
 
-Cloud providers use different terms for collections of storage objects: Azure calls them _containers_, while AWS and GCP call them _buckets_. PolyCloud.Storage uses the more familiar term **folders**.
+Cloud platforms use different terms for collections of storage objects: Azure calls them _containers_, while AWS and GCP call them _buckets_. PolyCloud.Storage uses the more familiar term **folders**.
 
-To get a list of folders, call ListFolders which returns a List<CloudFolder> objects. CloudFolder.Name contains the folder name.
+To get a list of folders, call ListFolders which returns a List<CloudFolder> object. CloudFolder.Name contains the folder name.
 
 ```
 List<CloudFolder> folders = storage.ListFolders();
-foreach(CloudFolder folder in folders)
+if (folders != null)
 {
-    Console.WriteLine(folder.Name);
+    foreach(CloudFolder folder in folders)
+    {
+        Console.WriteLine(folder.Name);
+    }
 }
 ```
 
@@ -113,5 +116,25 @@ if (!storage.NewFolder("my-new-folder"))
 }
 ```
 
+To delete a folder, call the DeleteFolder method and specify the folder name. A result of true indicates success.
 
+```
+storage.DeleteFolder(folderName);
+```
 
+## Working with Files
+
+As with folders, cloud platforms use different terms for storage objects: Azure calls them _blobs_, while AWS and GCP call them _objects_. PolyCloud.Storage uses the more familiar term **files**.
+
+To get a list of files in a folder, call ListFiles which returns a List<CloudFile> object, specifying the name of the target folder. CloudFile.Name contains the file name.
+
+```
+List<CloudFile> files = storage.ListFiles("my-folder");
+if (files != null)
+{
+    foreach(CloudFile file in files)
+    {
+        Console.WriteLine(file.Name);
+    }
+}
+```
