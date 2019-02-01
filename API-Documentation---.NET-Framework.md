@@ -94,6 +94,8 @@ catch(Google.GoogleApiException ex)
 
 Cloud platforms use different terms for collections of storage objects: Azure calls them _containers_, while AWS and GCP call them _buckets_. PolyCloud.Storage uses the more familiar term **folders**.
 
+### List Folders
+
 To get a list of folders, call ListFolders which returns a List<CloudFolder> object. CloudFolder.Name contains the folder name.
 
 ```
@@ -107,6 +109,8 @@ if (folders != null)
 }
 ```
 
+### Create a Folder
+
 To create a new folder, call the NewFolder method and specify the new folder name. Be careful to observe the target platform's rules for valid folder names which typically must be unique. You may be restricted to certain characters, a certain case, and a maximum length. A result of true indicates success.
 
 ```
@@ -116,7 +120,9 @@ if (!storage.NewFolder("my-new-folder"))
 }
 ```
 
-To delete a folder, call the DeleteFolder method and specify the folder name. A result of true indicates success.
+### Delete a Folder
+
+To delete a folder, call the DeleteFolder method and specify the folder name. A result of true indicates success. Note: on some platforms such as GCP, a folder may not be deleted if it contains files.
 
 ```
 storage.DeleteFolder(folderName);
@@ -125,6 +131,8 @@ storage.DeleteFolder(folderName);
 ## Working with Files
 
 As with folders, cloud platforms use different terms for storage objects: Azure calls them _blobs_, while AWS and GCP call them _objects_. PolyCloud.Storage uses the more familiar term **files**.
+
+### List Files
 
 To get a list of files in a folder, call ListFiles which returns a List<CloudFile> object, specifying the name of the target folder. CloudFile.Name contains the file name.
 
@@ -137,4 +145,23 @@ if (files != null)
         Console.WriteLine(file.Name);
     }
 }
+```
+### Upload a File
+
+To upload a file to cloud storage, call the UploadFile method. Specify the folder name and a local path to the file. A result of true indicates success.
+
+```
+String folderName = "my-folder";
+String filePath = "c:\\docs\\document1.pdf";
+storage.UploadFile(folderName, filePath);
+```
+### Download a File
+
+To download a file from cloud storage, call the DownloadFile method. Specify the folder name, file name, and local file path. A result of true indicates success.
+
+```
+String folderName = "my-folder";
+String fileName = "document1.pdf";
+String filePath = "c:\\docs\\document1.pdf";
+storage.DownloadFile(folderName, fileName, filePath);
 ```
