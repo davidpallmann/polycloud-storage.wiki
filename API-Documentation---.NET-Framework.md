@@ -96,7 +96,7 @@ Cloud platforms use different terms for collections of storage objects: Azure ca
 
 ### List Folders
 
-To get a list of folders, call ListFolders which returns a List<CloudFolder> object. CloudFolder.Name contains the folder name.
+To get a list of folders, call ListFolders which returns a List<CloudFolder> object. CloudFolder.Name contains the folder name. Note: on some platforms, listing folders will only return the first 1000 folders.
 
 ```
 List<CloudFolder> folders = storage.ListFolders();
@@ -134,7 +134,7 @@ As with folders, cloud platforms use different terms for storage objects: Azure 
 
 ### List Files
 
-To get a list of files in a folder, call ListFiles which returns a List<CloudFile> object, specifying the name of the target folder. CloudFile.Name contains the file name.
+To get a list of files in a folder, call ListFiles which returns a List<CloudFile> object, specifying the name of the target folder. CloudFile.Name contains the file name. Note: on some platforms, listing files will only return the first 1000 files.
 
 ```
 List<CloudFile> files = storage.ListFiles("my-folder");
